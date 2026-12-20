@@ -1,18 +1,18 @@
 import { withDefaults, normalizeDomain, dayKey, fmtDuration, GROUPS, groupOf, toMin, sortWindows, limitFor } from './lib.js';
+import { loadSettings, saveSettings } from './settings.js';
 
 const $ = (id) => document.getElementById(id);
 
 let settings;
 
 async function load() {
-  const stored = await chrome.storage.local.get('settings');
-  settings = withDefaults(stored.settings);
+  settings = withDefaults(await loadSettings());
   render();
   renderToday();
 }
 
 async function save() {
-  await chrome.storage.local.set({ settings });
+  await saveSettings(settings);
   const el = $('saved');
   el.classList.add('show');
   clearTimeout(save.t);

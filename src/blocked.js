@@ -1,4 +1,5 @@
 import { withDefaults, dayKey, status, fmtClock } from './lib.js';
+import { loadSettings } from './settings.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -18,8 +19,11 @@ if (from) $('site').textContent = new URL(from).hostname.replace(/^www\./, '');
 
 async function render() {
   const now = new Date();
-  const stored = await chrome.storage.local.get(['settings', 'usage']);
-  const s = withDefaults(stored.settings);
+  const [rawSettings, stored] = await Promise.all([
+    loadSettings(),
+    chrome.storage.local.get('usage'),
+  ]);
+  const s = withDefaults(rawSettings);
   const used = stored.usage?.day === dayKey(now) ? stored.usage.seconds : 0;
   const st = status(s, used, now);
 

@@ -1,4 +1,5 @@
 import { DEFAULTS, withDefaults, matchSite, dayKey, status } from './lib.js';
+import { loadSettings, saveSettings } from './settings.js';
 
 // MV3 service workers are shut down when idle, so nothing lives in memory:
 // time is counted from a timestamp saved in storage.session ("since when has a
@@ -9,8 +10,8 @@ const MAX_GAP_SEC = 90; // never count more than this per tick (sleep, crashes)
 const BLOCKED_PAGE = 'src/blocked.html';
 
 chrome.runtime.onInstalled.addListener(async () => {
-  const { settings } = await chrome.storage.local.get('settings');
-  if (!settings) await chrome.storage.local.set({ settings: DEFAULTS });
+  const settings = await loadSettings();
+  if (!settings) await saveSettings(DEFAULTS);
   schedule();
 });
 
@@ -29,7 +30,7 @@ chrome.windows.onFocusChanged.addListener(schedule);
 chrome.idle.onStateChanged.addListener(schedule);
 chrome.runtime.onStartup.addListener(schedule);
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && changes.settings) schedule();
+  if ((area === 'sync' || area === 'local') && changes.settings) schedule();
 });
 
 // Pages ask for a fresh tick before they read the numbers.
@@ -49,8 +50,11 @@ function schedule() {
 
 async function tick() {
   const now = new Date();
-  const stored = await chrome.storage.local.get(['settings', 'usage']);
-  const settings = withDefaults(stored.settings);
+  const [rawSettings, stored] = await Promise.all([
+    loadSettings(),
+    chrome.storage.local.get('usage'),
+  ]);
+  const settings = withDefaults(rawSettings);
   const usage = stored.usage ?? { day: '', seconds: 0 };
   const { session } = await chrome.storage.session.get('session');
 

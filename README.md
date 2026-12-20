@@ -34,7 +34,8 @@
 - **A calm stop.** When a site closes, its tabs are swapped for a quiet page that
   tells you when it opens again. When it does, that page offers a link back.
 - **Nothing leaves your browser.** No account, no server, no tracking. Your
-  settings and today's minutes live in the extension's local storage.
+  settings use extension sync storage (falling back to local storage on browsers
+  like Dia that may not sync extensions), and today's minutes stay local.
 
 <table>
   <tr>
