@@ -98,6 +98,7 @@ Your settings and today's minutes are kept.
 | Permission | Used for |
 |---|---|
 | `tabs` | Seeing which site the tab in front is on, and moving open tabs of a closed site to the "time to focus" page |
+| `notifications` | One reminder per day on a tracked site when five minutes or less remain, including short or reduced allowances |
 | `idle` | Not counting time while you're away from the keyboard |
 | `storage` | Your settings and today's minutes, kept locally |
 | `alarms` | A tick every 30 seconds, and a wake-up when the allowance runs out |

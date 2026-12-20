@@ -63,7 +63,10 @@ async function tick() {
   const st = status(settings, used, now);
   const active = await activeTrackedTab(settings.sites);
 
-  await chrome.storage.local.set({ usage: { day: today, seconds: used } });
+  const warned = usage.day === today && usage.warned === true;
+  const warn = active && !st.blocked && settings.limitEnabled && st.remainingSec <= 300 && !warned;
+
+  await chrome.storage.local.set({ usage: { day: today, seconds: used, warned: warned || !!warn } });
   await chrome.storage.session.set({
     session: active && !st.blocked ? { since: now.getTime() } : null,
   });
@@ -74,6 +77,21 @@ async function tick() {
   // Wake up right when the allowance runs out instead of up to 30 s later.
   if (active && !st.blocked && Number.isFinite(st.remainingSec)) {
     chrome.alarms.create('limit', { when: now.getTime() + st.remainingSec * 1000 + 500 });
+  }
+
+  if (warn) {
+    const minutes = Math.ceil(st.remainingSec / 60);
+    try {
+      await chrome.notifications.create({
+        type: 'basic',
+        iconUrl: chrome.runtime.getURL('icons/128.png'),
+        title: `${minutes} minute${minutes === 1 ? '' : 's'} left`,
+        message: 'Your allowance for today is nearly used.',
+      });
+    } catch (error) {
+      // Keep the daily flag so a denied notification isn't retried every tick.
+      console.warn('[hourglass] Could not show reminder', error);
+    }
   }
 
   await updateBadge(active && !st.blocked && settings.limitEnabled ? st.remainingSec : null);

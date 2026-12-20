@@ -3,7 +3,7 @@
   "name": "Hourglass",
   "version": "0.4.0",
   "description": "A daily allowance for distracting sites, and focus hours when they stay closed.",
-  "permissions": ["tabs", "storage", "alarms", "idle", "declarativeNetRequest"],
+  "permissions": ["tabs", "storage", "alarms", "idle", "notifications", "declarativeNetRequest"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "src/background.js",
